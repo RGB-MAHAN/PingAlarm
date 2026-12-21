@@ -55,6 +55,11 @@ class RuleEngineTest {
         assertNull(engine(contacts = listOf(off)).evaluate(msg(), noon, emptyMap()))
     }
 
+    @Test fun disabledCustomRulesDoNotFallBackToImplicitRule() {
+        val off = rule { it.copy(enabled = false) }
+        assertNull(engine(rules = listOf(off)).evaluate(msg(), noon, emptyMap()))
+    }
+
     @Test fun globalSwitchOffBlocksEverything() {
         assertNull(engine(globalEnabled = false).evaluate(msg(), noon, emptyMap()))
     }

@@ -15,12 +15,13 @@ class RuleEngine(private val settings: AlarmSettings) {
         val parsed = SenderParser.parse(n)
         for (contact in settings.contacts) {
             if (!contact.enabled || !senderMatches(contact, parsed.sender)) continue
-            val custom = settings.rules
-                .filter { it.contactId == contact.id && it.enabled }
-                .sortedByDescending { it.priority }
-            // A contact with no custom rules alarms on any message from them.
-            val rules = custom.ifEmpty {
+            val configured = settings.rules.filter { it.contactId == contact.id }
+            // Only a contact with no configured rules gets the default any-message rule.
+            // If the user configured rules and disabled all of them, the contact stays quiet.
+            val rules = if (configured.isEmpty()) {
                 listOf(Rule(id = "implicit-${contact.id}", contactId = contact.id, name = contact.name))
+            } else {
+                configured.filter { it.enabled }.sortedByDescending { it.priority }
             }
             val hit = rules.firstOrNull { matches(it, n, parsed, time, lastFired) } ?: continue
             return Match(contact, hit, parsed)

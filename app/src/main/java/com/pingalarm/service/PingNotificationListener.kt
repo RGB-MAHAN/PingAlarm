@@ -47,7 +47,7 @@ class PingNotificationListener : NotificationListenerService() {
         )
 
         val match = RuleEngine(settings).evaluate(incoming, time, RuntimeState.lastFired) ?: return
-        val dedupKey = "${match.contact.id}|${TextUtils.normalize(match.parsed.body)}"
+        val dedupKey = "${match.contact.id}|${sbn.packageName}|${sbn.key}|${TextUtils.normalize(match.parsed.body)}"
         if (dedup.isDuplicate(dedupKey, now)) return
 
         RuntimeState.lastFired[match.rule.id] = now

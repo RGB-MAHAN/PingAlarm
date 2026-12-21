@@ -291,7 +291,8 @@ fun ContactsScreen(vm: AppViewModel) {
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = { soundFor = c.id; soundPicker.launch(arrayOf("audio/*")) }) { Text("صدا") }
+                        TextButton(onClick = { soundFor = c.id; soundPicker.launch(arrayOf("audio/*")) }) { Text("انتخاب صدا") }
+                        TextButton(onClick = { vm.upsertContact(c.copy(profile = c.profile.copy(soundUri = null))) }) { Text("صدای پیش‌فرض") }
                         TextButton(onClick = { ruleFor = c }) { Text("قانون") }
                         TextButton(onClick = { editing = c }) { Text("ویرایش") }
                         TextButton(onClick = { vm.deleteContact(c.id) }) { Text("حذف") }
