@@ -27,18 +27,10 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Divider
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Divider
@@ -82,7 +74,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
-import kotlin.math.roundToInt
 import kotlin.math.roundToInt
 
 private val messengers = listOf(
@@ -391,9 +382,9 @@ fun ContactDialog(initial: Contact?, onSave: (Contact) -> Unit, onDismiss: () ->
                             aliases = aliases.split(",").map { it.trim() }.filter { it.isNotEmpty() },
                             profile = base.profile.copy(
                                 volume = volume,
-                                durationSec = durationText.toIntOrNull()?.coerceAtLeast(0) ?: 30,
-                                repeatCount = repeatText.toIntOrNull()?.coerceAtLeast(0) ?: 1,
-                                delayMs = delayText.toLongOrNull()?.coerceAtLeast(0L) ?: 0L,
+                                durationSec = (durationText.toIntOrNull() ?: 30).coerceIn(0, 86_400),
+                                repeatCount = (repeatText.toIntOrNull() ?: 1).coerceIn(0, 20),
+                                delayMs = (delayText.toLongOrNull() ?: 0L).coerceIn(0L, 600_000L),
                                 vibrate = vibrate,
                             ),
                         )
@@ -438,8 +429,8 @@ fun RuleDialog(contact: Contact, initial: Rule? = null, onSave: (Rule) -> Unit, 
                 OutlinedTextField(value = keyword, onValueChange = { keyword = it }, label = { Text("کلمه کلیدی (اختیاری)") }, singleLine = true)
                 Text("بازه زمانی (اختیاری)", style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { chooseTime(start) { start = it } }, modifier = Modifier.weight(1f)) { Icon(Icons.Filled.Schedule, null); Text(if (start.isBlank()) "از ساعت" else start) }
-                    OutlinedButton(onClick = { chooseTime(end) { end = it } }, modifier = Modifier.weight(1f)) { Icon(Icons.Filled.Schedule, null); Text(if (end.isBlank()) "تا ساعت" else end) }
+                    OutlinedButton(onClick = { chooseTime(start) { start = it } }, modifier = Modifier.weight(1f)) { Icon(Icons.Filled.Notifications, null); Text(if (start.isBlank()) "از ساعت" else start) }
+                    OutlinedButton(onClick = { chooseTime(end) { end = it } }, modifier = Modifier.weight(1f)) { Icon(Icons.Filled.Notifications, null); Text(if (end.isBlank()) "تا ساعت" else end) }
                 }
                 if (start.isNotBlank() || end.isNotBlank()) TextButton(onClick = { start = ""; end = "" }) { Text("حذف محدودیت زمانی") }
                 Text("برنامه‌های مجاز؛ انتخاب نکردن یعنی همهٔ برنامه‌ها", style = MaterialTheme.typography.titleSmall)

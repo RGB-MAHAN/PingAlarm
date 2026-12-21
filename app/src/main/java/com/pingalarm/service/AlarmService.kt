@@ -69,6 +69,8 @@ class AlarmService : Service() {
     private fun schedule(profile: AlarmProfile) {
         cancelPending()
         releasePlayer()
+        vibrator?.cancel()
+        vibrator = null
         playsDone = 0
         playsTotal = if (profile.repeatCount <= 0) Int.MAX_VALUE else profile.repeatCount
         val delay = profile.delayMs.coerceAtLeast(0L)
@@ -131,7 +133,8 @@ class AlarmService : Service() {
         playsDone++
         if (playsDone < playsTotal) {
             runCatching { player?.seekTo(0); player?.start() }
-            if (profile.vibrate) startVibration()
+                .onFailure { RuntimeState.soundError = true; stopAlarm() }
+            if (profile.vibrate && player != null) startVibration()
         } else {
             stopAlarm()
         }
